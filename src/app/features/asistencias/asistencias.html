@@ -1,0 +1,157 @@
+<div class="flex gap-6 h-full">
+
+  <div class="flex flex-col gap-4 transition-all duration-300" [ngClass]="empleadoSeleccionado ? 'w-2/3' : 'w-full'">
+
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Control de Asistencias</h1>
+        <p class="text-sm text-gray-500 mt-0.5">
+          {{ periodoActivo ? periodoActivo.descripcion : 'Sin periodo seleccionado' }}
+        </p>
+      </div>
+      <span class="text-xs bg-blue-100 text-blue-700 font-semibold px-3 py-1 rounded-full">
+        {{ filasTabla.length }} Empleados
+      </span>
+    </div>
+
+    <div *ngIf="!periodoActivo" class="flex-1 flex items-center justify-center bg-white rounded-xl border border-gray-200 border-dashed">
+      <div class="text-center text-gray-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-3 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <p class="font-semibold text-gray-600">Selecciona un periodo</p>
+        <p class="text-sm">Usa el selector en la barra superior para comenzar</p>
+      </div>
+    </div>
+
+    <div *ngIf="periodoActivo && cargando" class="text-center py-12 text-gray-400 text-sm bg-white rounded-xl border border-gray-200">
+      <svg class="animate-spin h-8 w-8 text-blue-500 mx-auto mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      Cargando información...
+    </div>
+
+    <div *ngIf="periodoActivo && !cargando" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex-1 relative">
+      <div class="overflow-x-auto h-full">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead class="bg-gray-50 text-gray-600 font-semibold sticky top-0 shadow-sm z-10">
+            <tr>
+              <th class="px-4 py-3 border-b border-gray-200">Empleado</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Estado</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Laborados</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Faltas</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Extras</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Tardanza</th>
+              <th class="px-4 py-3 border-b border-gray-200 text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            
+            <tr *ngIf="filasTabla.length === 0">
+              <td colspan="7" class="px-4 py-8 text-center text-gray-400">No hay empleados registrados en el sistema.</td>
+            </tr>
+
+            <tr *ngFor="let fila of filasTabla" 
+                (click)="seleccionarFila(fila)"
+                class="hover:bg-blue-50 transition-colors cursor-pointer group"
+                [ngClass]="{'bg-blue-50 border-l-4 border-blue-500': empleadoSeleccionado?.id === fila.empleado.id, 'border-l-4 border-transparent': empleadoSeleccionado?.id !== fila.empleado.id}">
+              
+              <td class="px-4 py-3 whitespace-nowrap">
+                <p class="font-semibold text-gray-800">{{ fila.empleado.nombreCompleto }}</p>
+                <p class="text-xs text-gray-500">{{ fila.empleado.cargo }}</p>
+              </td>
+
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <span class="text-[11px] font-bold px-2 py-1 rounded-full uppercase tracking-wider"
+                      [ngClass]="fila.estado === 'REGISTRADO' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'">
+                  {{ fila.estado }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3 text-center font-medium text-gray-700">
+                {{ fila.asistencia ? fila.asistencia.diasLaborados : '-' }}
+              </td>
+              <td class="px-4 py-3 text-center text-gray-700 font-medium">
+                {{ fila.asistencia ? fila.asistencia.diasFalta : '-' }}
+              </td>
+              <td class="px-4 py-3 text-center text-gray-700 font-medium">
+                {{ fila.asistencia ? fila.asistencia.horasExtras25 + 'h' : '-' }}
+              </td>
+              <td class="px-4 py-3 text-center text-gray-700 font-medium">
+                {{ fila.asistencia ? fila.asistencia.minutosTardanza + 'm' : '-' }}
+              </td>
+
+              <td class="px-4 py-3 text-center">
+                <button class="text-blue-600 hover:text-blue-800 font-semibold text-xs bg-white border border-blue-200 hover:bg-blue-100 px-3 py-1.5 rounded transition-colors">
+                  {{ fila.estado === 'REGISTRADO' ? 'Editar' : 'Registrar' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="empleadoSeleccionado && periodoActivo"
+       class="w-1/3 bg-white rounded-xl border border-gray-200 shadow-xl p-6 h-fit sticky top-6 animate-fade-in">
+
+    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
+      <div>
+        <h2 class="text-lg font-bold text-gray-800">{{ asistenciaSeleccionada ? 'Editar' : 'Nueva' }} Asistencia</h2>
+        <p class="text-sm font-medium text-blue-600 mt-1">{{ empleadoSeleccionado.nombreCompleto }}</p>
+      </div>
+      <button (click)="cerrarPanel()"
+        class="p-2 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-lg transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Días Laborados <span class="text-red-500">*</span></label>
+        <input type="number" [(ngModel)]="form.diasLaborados" min="0" max="31"
+          class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+      </div>
+      
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Días de Falta</label>
+          <input type="number" [(ngModel)]="form.diasFalta" min="0" max="31"
+            class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-red-600 font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Min. Tardanza</label>
+          <input type="number" [(ngModel)]="form.minutosTardanza" min="0"
+            class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-orange-600 font-semibold">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">Horas Extra (25%)</label>
+        <input type="number" [(ngModel)]="form.horasExtras25" min="0" step="0.5"
+          class="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all text-blue-600 font-semibold">
+      </div>
+    </div>
+
+    <div *ngIf="errorMsg" class="mt-4 text-sm text-red-600 bg-red-50 px-3 py-2.5 rounded-lg border border-red-100 flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      {{ errorMsg }}
+    </div>
+
+    <button (click)="guardar()" [disabled]="guardando"
+      class="w-full mt-6 py-3 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-md disabled:opacity-60 disabled:cursor-not-allowed flex justify-center items-center gap-2">
+      <svg *ngIf="guardando" class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      {{ guardando ? 'Guardando...' : 'Guardar Asistencia' }}
+    </button>
+  </div>
+
+</div>

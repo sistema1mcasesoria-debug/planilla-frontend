@@ -1,0 +1,359 @@
+<div class="animate-fade-in font-sans">
+  
+  <div *ngIf="!mostrarFormulario">
+    
+    <div class="flex justify-between items-center mb-6">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Gestión de Empleados</h1>
+        <p class="text-gray-500 text-sm">Administre el personal de su empresa</p>
+      </div>
+      
+      <button (click)="nuevoEmpleado()" class="bg-blue-900 hover:bg-blue-800 text-white font-semibold py-2.5 px-5 rounded-lg flex items-center gap-2 transition-all shadow-md hover:shadow-lg text-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Nuevo Empleado
+      </button>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <div class="p-4 border-b border-gray-200 flex items-center gap-4 bg-gray-50/80">
+        <div class="relative w-80">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <input type="text" [(ngModel)]="terminoBusqueda" placeholder="Buscar por DNI o Nombre..." class="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm transition-all shadow-sm">
+        </div>
+      </div>
+
+      <div *ngIf="isLoading" class="p-12 flex flex-col justify-center items-center gap-3">
+        <svg class="animate-spin h-8 w-8 text-blue-900" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span class="text-sm text-gray-500 font-medium">Cargando datos...</span>
+      </div>
+
+      <div *ngIf="errorMensaje" class="p-6 text-center text-red-500 font-medium bg-red-50">
+        {{ errorMensaje }}
+      </div>
+
+      <div class="overflow-x-auto" *ngIf="!isLoading && !errorMensaje">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider border-b border-gray-200">
+              <th class="p-4 font-semibold">Documento</th>
+              <th class="p-4 font-semibold">Empleado</th>
+              <th class="p-4 font-semibold">Área / Cargo</th>
+              <th class="p-4 font-semibold">Régimen</th>
+              <th class="p-4 font-semibold text-center">Estado</th>
+              <th class="p-4 font-semibold text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 text-sm">
+            <tr *ngIf="empleadosFiltrados.length === 0">
+              <td colspan="6" class="p-10 text-center text-gray-500">
+                <div class="flex flex-col items-center justify-center">
+                  <svg class="h-10 w-10 text-gray-300 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  <span>{{ empleados.length === 0 ? 'No hay empleados registrados en el sistema.' : 'No se encontraron coincidencias.' }}</span>
+                </div>
+              </td>
+            </tr>
+            <tr *ngFor="let emp of empleadosFiltrados" class="hover:bg-blue-50/50 transition-colors group">
+              <td class="p-4 text-gray-600 font-medium">{{ emp.tipoDocumento }} - {{ emp.numeroDocumento }}</td>
+              <td class="p-4 text-gray-900 font-semibold">{{ emp.nombreCompleto }}</td>
+              <td class="p-4">
+                <div class="text-gray-900 font-medium">{{ emp.cargoNombre }}</div>
+                <div class="text-gray-500 text-xs mt-0.5">{{ emp.areaNombre }}</div>
+              </td>
+              <td class="p-4">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  {{ emp.tipoTrabajador }}
+                </span>
+              </td>
+              <td class="p-4 text-center">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">Activo</span>
+              </td>
+              <td class="p-4 text-right">
+                <button (click)="editarEmpleado(emp.id)" class="text-blue-600 hover:text-blue-900 font-semibold text-sm transition-colors opacity-80 group-hover:opacity-100">Editar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="mostrarFormulario" class="animate-fade-in pb-10">
+    
+    <div class="mb-6">
+      <div class="inline-flex items-center gap-2 text-sm text-gray-500 mb-3 cursor-pointer hover:text-blue-700 transition-colors px-3 py-1.5 " (click)="volverALista()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        <span class="font-medium">Volver a la lista</span>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-800">
+        {{ modoEdicion ? 'Actualización de Perfil' : 'Registro de Nuevo Empleado' }}
+      </h1>
+      <p class="text-gray-500 text-sm mt-1">Complete la información requerida en las siguientes secciones.</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      
+      <div class="border-b border-gray-200">
+        <div (click)="seccion1Abierta = !seccion1Abierta" class="bg-slate-50/80 px-6 py-4 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors">
+          <div class="flex items-center gap-3">
+            <h2 class="text-sm font-bold text-gray-800">Datos de Identificación y Contacto</h2>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-300" [ngClass]="{'rotate-180': !seccion1Abierta}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        
+        <div *ngIf="seccion1Abierta" class="p-6 animate-fade-in border-t border-gray-100">
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo de documento <span class="text-red-500">*</span></label>
+              <select [(ngModel)]="empleadoForm.tipoDocumento" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+                <option value="DNI">DNI</option>
+                <option value="CE">CE</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">N° de identidad <span class="text-red-500">*</span></label>
+              <input type="text" [(ngModel)]="empleadoForm.numeroDocumento" placeholder="Ej: 76543210" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Nombres completos <span class="text-red-500">*</span></label>
+              <input type="text" [(ngModel)]="empleadoForm.nombres" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+            </div>
+            
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Apellido Paterno <span class="text-red-500">*</span></label>
+              <input type="text" [(ngModel)]="empleadoForm.apellidoPaterno" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Apellido Materno <span class="text-red-500">*</span></label>
+              <input type="text" [(ngModel)]="empleadoForm.apellidoMaterno" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Nacimiento <span class="text-red-500">*</span></label>
+                <input type="date" [(ngModel)]="empleadoForm.fechaNacimiento" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Sexo <span class="text-red-500">*</span></label>
+                <select [(ngModel)]="empleadoForm.sexo" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+                  <option value="" disabled selected>Seleccione</option>
+                  <option value="M">Masculino</option>
+                  <option value="F">Femenino</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-gray-100">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Información Domiciliaria</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Departamento</label>
+                <input type="text" [(ngModel)]="empleadoForm.departamento" placeholder="Ej: Lima" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Provincia</label>
+                <input type="text" [(ngModel)]="empleadoForm.provincia" placeholder="Ej: Lima" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Distrito</label>
+                <input type="text" [(ngModel)]="empleadoForm.distrito" placeholder="Ej: Miraflores" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Dirección Exacta</label>
+                <input type="text" [(ngModel)]="empleadoForm.direccion" placeholder="Ej: Av. Principal 123, Urb. Las Flores" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="border-b border-gray-200">
+        <div (click)="seccion2Abierta = !seccion2Abierta" class="bg-slate-50/80 px-6 py-4 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors">
+          <div class="flex items-center gap-3">
+            <h2 class="text-sm font-bold text-gray-800">Datos Laborales y Organizacionales</h2>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-300" [ngClass]="{'rotate-180': !seccion2Abierta}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        
+        <div *ngIf="seccion2Abierta" class="p-6 grid grid-cols-1 md:grid-cols-3 gap-5 animate-fade-in border-t border-gray-100">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Departamento / Área <span class="text-red-500">*</span></label>
+            <select [(ngModel)]="empleadoForm.areaId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none">
+              <option [ngValue]="null" disabled selected>Seleccione un área</option>
+              <option *ngFor="let area of areasDisponibles" [value]="area.id">{{ area.nombre }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Cargo / Puesto <span class="text-red-500">*</span></label>
+            <select [(ngModel)]="empleadoForm.cargoId" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none">
+              <option [ngValue]="null" disabled selected>Seleccione un cargo</option>
+              <option *ngFor="let cargo of cargosDisponibles" [value]="cargo.id">{{ cargo.nombre }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo de Trabajador <span class="text-red-500">*</span></label>
+            <select [(ngModel)]="empleadoForm.tipoTrabajador" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none">
+              <option value="QUINTA">Planilla (Renta 5ta)</option>
+              <option value="CUARTA">Honorarios (Renta 4ta)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div (click)="seccion3Abierta = !seccion3Abierta" class="bg-slate-50/80 px-6 py-4 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors">
+          <div class="flex items-center gap-3">
+            <h2 class="text-sm font-bold text-gray-800">Datos del Contrato Vigente</h2>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-300" [ngClass]="{'rotate-180': !seccion3Abierta}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+        
+        <div *ngIf="seccion3Abierta" class="p-6 grid grid-cols-1 md:grid-cols-4 gap-5 animate-fade-in border-t border-gray-100">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo de Contrato <span class="text-red-500">*</span></label>
+            <select [(ngModel)]="contratoForm.tipoContrato" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all outline-none">
+              <option value="PLAZO_INDETERMINADO">Plazo Indeterminado</option>
+              <option value="PLAZO_FIJO">Plazo Fijo / Temporal</option>
+              <option value="RECIBO_HONORARIOS">Locación de Servicios (4ta)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Sueldo Base (S/) <span class="text-red-500">*</span></label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500 font-medium">S/</span>
+              <input type="number" [(ngModel)]="contratoForm.sueldoBase" placeholder="0.00" class="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Fecha de Inicio <span class="text-red-500">*</span></label>
+            <input type="date" [(ngModel)]="contratoForm.fechaInicio" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Fecha de Fin <span class="text-gray-400 font-normal">(Opcional)</span></label>
+            <input type="date" [(ngModel)]="contratoForm.fechaFin" class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all outline-none">
+          </div>
+        </div>
+      </div>
+
+      <div class="border-b border-gray-200">
+        <div (click)="seccion4Abierta = !seccion4Abierta" class="bg-slate-50/80 px-6 py-4 flex justify-between items-center cursor-pointer hover:bg-slate-100 transition-colors">
+          <h2 class="text-sm font-bold text-gray-800">Datos Bancarios y Previsionales</h2>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 transition-transform duration-300"
+            [ngClass]="{'rotate-180': !seccion4Abierta}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <div *ngIf="seccion4Abierta" class="p-6 animate-fade-in border-t border-gray-100">
+
+          <!-- Banco y cuenta -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Banco</label>
+              <select [(ngModel)]="empleadoForm.banco"
+                class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+                <option value="">Sin cuenta bancaria</option>
+                <option value="BCP">BCP</option>
+                <option value="BBVA">BBVA</option>
+                <option value="INTERBANK">Interbank</option>
+                <option value="SCOTIABANK">Scotiabank</option>
+                <option value="BN">Banco de la Nación</option>
+                <option value="BANBIF">BanBif</option>
+                <option value="MIBANCO">Mibanco</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold text-gray-600 mb-1">Número de Cuenta</label>
+              <input type="text" [(ngModel)]="empleadoForm.numeroCuentaBancaria"
+                placeholder="Ej: 194-12345678-0-02"
+                class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+            </div>
+          </div>
+
+          <!-- Asignación familiar -->
+          <div class="mt-6 pt-5 border-t border-gray-100">
+            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Beneficios y Pensión</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+              
+              <div class="flex items-center gap-3 pt-6">
+                <input type="checkbox" id="asignacionFamiliar" [(ngModel)]="empleadoForm.tieneAsignacionFamiliar"
+                  class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                <label for="asignacionFamiliar" class="text-sm font-medium text-gray-700 cursor-pointer">
+                  Tiene Asignación Familiar <span class="text-gray-400 font-normal">(S/ 102.50)</span>
+                </label>
+              </div>
+
+              <!-- Sistema de pensiones -->
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Sistema de Pensiones <span class="text-red-500">*</span></label>
+                <select [(ngModel)]="empleadoForm.pensionId"
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+                  <option [ngValue]="null" disabled>Seleccione</option>
+                  <option *ngFor="let p of pensionesDisponibles" [value]="p.id">{{ p.nombre }}</option>
+                </select>
+              </div>
+
+              <!-- Tipo comisión AFP — solo si es AFP -->
+              <div *ngIf="esAFP()">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo de Comisión AFP <span class="text-red-500">*</span></label>
+                <select [(ngModel)]="empleadoForm.tipoComisionAFP"
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+                  <option value="FLUJO">Por Flujo</option>
+                  <option value="MIXTA">Mixta</option>
+                </select>
+              </div>
+
+            </div>
+
+            <!-- CUSPP — solo si es AFP -->
+            <div *ngIf="esAFP()" class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">CUSPP</label>
+                <input type="text" [(ngModel)]="empleadoForm.cuspp"
+                  placeholder="Ej: MAMH92031500H"
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all outline-none">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mt-6 p-5 bg-gray-50 rounded-xl border border-gray-200 flex justify-between items-center shadow-sm">
+      <button (click)="volverALista()" class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-100 transition-colors shadow-sm focus:ring-2 focus:ring-gray-200 outline-none">
+        Cancelar Operación
+      </button>
+      
+      <button (click)="guardarEmpleado()" class="px-8 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2 focus:ring-2 focus:ring-blue-400 outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+        {{ modoEdicion ? 'Actualizar Registro' : 'Confirmar y Guardar' }}
+      </button>
+    </div>
+
+  </div>
+</div>
